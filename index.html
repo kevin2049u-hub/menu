@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Los Corrales | Carta</title>
+  <meta name="theme-color" content="#0f0f10" />
+  <style>
+    :root{
+      --bg:#0c0c0d;
+      --panel:#141416cc;
+      --panel-2:#1b1b1fec;
+      --line:#2b2b30;
+      --text:#f5f2ea;
+      --muted:#b9b3a7;
+      --accent:#d7a75a;
+      --accent-2:#8ad3c7;
+      --shadow: 0 18px 40px rgba(0,0,0,.32);
+      --radius: 22px;
+      --max: 1120px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(215,167,90,.12), transparent 30%),
+        radial-gradient(circle at top right, rgba(138,211,199,.10), transparent 26%),
+        linear-gradient(180deg, #0b0b0c 0%, #111113 55%, #0c0c0d 100%);
+      background-attachment: fixed;
+      color:var(--text);
+      overflow-x:hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Progress bar optimizado */
+    .progress{
+      position:fixed;
+      inset:0 0 auto 0;
+      height:3px;
+      z-index:1000;
+      background:rgba(255,255,255,.06);
+      will-change: transform;
+    }
+    .progress > span{
+      display:block;
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow:0 0 18px rgba(215,167,90,.4);
+      will-change: width;
+    }
+
+    /* Brand flotante optimizado */
+    .brand-float{
+      position:fixed;
+      top:14px;
+      left:14px;
+      z-index:900;
+      padding:10px 14px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      background:rgba(10,10,11,.58);
+      backdrop-filter: blur(12px);
+      box-shadow:var(--shadow);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      opacity:0;
+      transform:translateY(-10px) scale(.95);
+      pointer-events:none;
+      will-change: opacity, transform;
+      transition:opacity .3s cubic-bezier(.4,0,.2,1), transform .3s cubic-bezier(.4,0,.2,1);
+    }
+    .brand-float.show{
+      opacity:1;
+      transform:translateY(0) scale(1);
+      pointer-events:auto;
+    }
+    .brand-dot{
+      width:10px;height:10px;border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 18px rgba(215,167,90,.6);
+      flex:0 0 auto;
+      animation: pulse-dot 2.4s cubic-bezier(.4,0,.6,1) infinite;
+    }
+    @keyframes pulse-dot{
+      0%, 100%{box-shadow:0 0 18px rgba(215,167,90,.6)}
+      50%{box-shadow:0 0 28px rgba(215,167,90,.8)}
+    }
+    .brand-float b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+    .brand-float span{font-size:12px;color:var(--muted)}
+
+    /* Hero section optimizado */
+    .hero{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+      padding:84px 18px 50px;
+      will-change: opacity, transform;
+      transition:opacity .45s ease, transform .45s ease;
+    }
+    .hero.scrolled{
+      opacity:0;
+      transform:translateY(-20px);
+      pointer-events:none;
+    }
+    .hero::before,
+    .hero::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      filter:blur(8px);
+      opacity:.5;
+      pointer-events:none;
+      will-change: transform;
+    }
+    .hero::before{
+      width:360px;height:360px;
+      background:radial-gradient(circle, rgba(215,167,90,.28), transparent 65%);
+      top:-90px;right:-90px;
+    }
+    .hero::after{
+      width:320px;height:320px;
+      background:radial-gradient(circle, rgba(138,211,199,.20), transparent 68%);
+      bottom:-120px;left:-100px;
+    }
+
+    .hero-card{
+      width:min(var(--max),100%);
+      background:linear-gradient(180deg, rgba(21,21,24,.72), rgba(12,12,13,.88));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-inner{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:0;
+      align-items:stretch;
+    }
+
+    .hero-left{
+      padding:34px 28px 28px;
+      position:relative;
+      min-height:420px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.03), transparent 35%),
+        radial-gradient(circle at top right, rgba(215,167,90,.10), transparent 28%);
+    }
+
+    .kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:9px 14px;
+      width:max-content;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      color:var(--muted);
+      background:rgba(255,255,255,.03);
+      font-size:12px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+    }
+    .kicker i{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--accent-2);
+      display:inline-block;
+      box-shadow:0 0 16px rgba(138,211,199,.45);
+      animation: pulse-kicker 2s cubic-bezier(.4,0,.6,1) infinite;
+    }
+    @keyframes pulse-kicker{
+      0%, 100%{transform:scale(1);box-shadow:0 0 16px rgba(138,211,199,.45)}
+      50%{transform:scale(1.2);box-shadow:0 0 24px rgba(138,211,199,.7)}
+    }
+
+    .hero-title{
+      margin:18px 0 12px;
+      font-size:clamp(2.1rem, 5vw, 4.7rem);
+      line-height:.93;
+      letter-spacing:-.05em;
+      max-width:10ch;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .hero-title span{
+      color:var(--accent);
+      text-shadow:0 10px 28px rgba(215,167,90,.12);
+    }
+    .hero-text{
+      max-width:760px;
+      color:var(--muted);
+      font-size:clamp(1rem, 2vw, 1.06rem);
+      line-height:1.8;
+      margin:0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .hero-grid{
+      margin-top:22px;
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:12px;
+    }
+    .pill{
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      border-radius:18px;
+      padding:14px 14px 13px;
+      min-height:88px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .pill small{
+      display:block;
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-size:11px;
+      margin-bottom:8px;
+    }
+    .pill strong{
+      display:block;
+      font-size:15px;
+      line-height:1.4;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .hero-right{
+      border-left:1px solid rgba(255,255,255,.06);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.02), transparent),
+        radial-gradient(circle at center, rgba(138,211,199,.11), transparent 58%);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      padding:26px;
+    }
+    .circle-note{
+      width:100%;
+      aspect-ratio:1/1;
+      border-radius:26px;
+      border:1px solid rgba(255,255,255,.08);
+      background:
+        radial-gradient(circle at 30% 30%, rgba(215,167,90,.18), transparent 30%),
+        radial-gradient(circle at 70% 65%, rgba(138,211,199,.16), transparent 36%),
+        rgba(255,255,255,.02);
+      display:grid;
+      place-items:center;
+      padding:16px;
+      text-align:center;
+    }
+    .circle-note .big{
+      font-size:clamp(1.3rem, 3vw, 2.3rem);
+      font-weight:800;
+      line-height:1.02;
+      letter-spacing:-.04em;
+      max-width:8ch;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .circle-note .small{
+      margin-top:10px;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:14px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .handle-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+    .handle{
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.035);
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:13px;
+      color:#efe8da;
+      letter-spacing:.02em;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* Main content */
+    .wrap{
+      width:min(var(--max), 100%);
+      margin:0 auto;
+      padding:0 18px 80px;
+    }
+
+    .section{
+      margin:18px 0 20px;
+      padding:22px;
+      border-radius:var(--radius);
+      border:1px solid rgba(255,255,255,.07);
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+      opacity:0;
+      transform:translateY(28px);
+      will-change: opacity, transform;
+      transition:opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1);
+    }
+    .section.visible{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    @media (max-width: 920px){
+      .section{
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    .section::before{
+      content:"";
+      position:absolute;
+      inset:auto -70px -100px auto;
+      width:220px;height:220px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(215,167,90,.12), transparent 65%);
+      pointer-events:none;
+      will-change: transform;
+    }
+
+    .section-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+      position:relative;
+      z-index:1;
+    }
+    .section.alt .section-head{
+      flex-direction:row-reverse;
+      text-align:right;
+    }
+    .section-title{
+      margin:0;
+      font-size:clamp(1.35rem, 3vw, 2rem);
+      letter-spacing:-.04em;
+      line-height:1.05;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .section-title span{
+      color:var(--accent);
+    }
+    .section-sub{
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.65;
+      max-width:56ch;
+      margin:8px 0 0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .section.alt .section-sub{margin-left:auto}
+
+    .divider{
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+      margin:16px 0 18px;
+    }
+
+    .section-number{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:linear-gradient(135deg, rgba(215,167,90,.25), rgba(138,211,199,.15));
+      border:1px solid rgba(215,167,90,.4);
+      color:var(--accent);
+      font-weight:700;
+      font-size:14px;
+      margin-bottom:12px;
+      flex-shrink:0;
+    }
+
+    .menu-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+      gap:14px;
+      position:relative;
+      z-index:1;
+    }
+
+    .card{
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:16px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      padding:16px;
+      min-height:auto;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      box-shadow:0 8px 20px rgba(0,0,0,.12);
+      position:relative;
+      overflow:hidden;
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      transition: transform 0.2s cubic-bezier(.4,0,.2,1), box-shadow 0.2s cubic-bezier(.4,0,.2,1), border-color 0.2s ease;
+    }
+    .card::after{
+      content:"";
+      position:absolute;
+      inset:auto -24px -28px auto;
+      width:82px;height:82px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(215,167,90,.12), transparent 68%);
+      pointer-events:none;
+      will-change: transform;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      width:max-content;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      color:var(--accent);
+      background:rgba(255,255,255,.03);
+      font-size:11px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      margin-bottom:10px;
+      flex-shrink:0;
+    }
+    .tag i{font-style:normal;color:var(--accent-2)}
+
+    .item-title{
+      margin:0 0 6px;
+      font-size:16px;
+      line-height:1.3;
+      letter-spacing:-.02em;
+      font-weight:600;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .item-desc{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:13px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .price{
+      margin-top:12px;
+      font-size:16px;
+      font-weight:800;
+      letter-spacing:-.02em;
+      color:#fff;
+    }
+    .price span{color:var(--accent)}
+
+    .footer{
+      margin-top:18px;
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.7;
+      padding:10px 0 2px;
+    }
+
+    .quote-band{
+      margin:22px 0 0;
+      padding:18px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(90deg, rgba(215,167,90,.08), rgba(255,255,255,.02));
+      color:#f0eadf;
+      line-height:1.8;
+      font-size:14px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .quote-band strong{color:var(--accent);font-weight:700}
+
+    /* Desktop hover effects */
+    @media (hover: hover){
+      .card:hover{
+        transform: translateY(-4px);
+        border-color: rgba(215,167,90,.3);
+        box-shadow: 0 12px 28px rgba(0,0,0,.2);
+      }
+      .card:hover::after{
+        filter: brightness(1.2);
+      }
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 920px){
+      .hero-inner{grid-template-columns:1fr}
+      .hero-right{
+        border-left:none;
+        border-top:1px solid rgba(255,255,255,.06);
+      }
+      .hero-left{min-height:auto}
+      .hero-grid{grid-template-columns:1fr}
+      .menu-grid{
+        grid-template-columns: 1fr;
+      }
+      .card{
+        min-height: auto;
+      }
+      .quote-band{
+        font-size:13px;
+      }
+    }
+
+    @media (max-width: 640px){
+      :root{
+        --shadow: 0 10px 24px rgba(0,0,0,.2);
+      }
+      .wrap{padding:0 12px 60px}
+      .section{padding:14px;margin:12px 0 16px}
+      .hero-card{border-radius:20px}
+      .hero-left,.hero-right{padding:18px}
+      .hero-title{max-width:100%}
+      .section-head{flex-direction:column;align-items:flex-start}
+      .section.alt .section-head{flex-direction:column;align-items:flex-start;text-align:left}
+      .menu-grid{gap:10px}
+      .card{padding:14px;border-radius:14px}
+      .item-title{font-size:15px}
+      .item-desc{font-size:12px}
+      .price{font-size:15px}
+      .tag{font-size:10px}
+      .kicker{font-size:11px;padding:8px 12px}
+    }
+
+    /* Respect user motion preferences */
+    @media (prefers-reduced-motion: reduce){
+      html{scroll-behavior:auto}
+      *{
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Prevent white flash */
+    html{
+      background-color: #0c0c0d;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress"><span id="bar"></span></div>
+  <div class="brand-float" id="brandFloat">
+    <span class="brand-dot"></span>
+    <div>
+      <b>Los Corrales</b><br>
+      <span>Fonda · Bar · Restaurante</span>
+    </div>
+  </div>
+
+  <header class="hero" id="hero">
+    <div class="hero-card">
+      <div class="hero-inner">
+        <div class="hero-left">
+          <div>
+            <div class="kicker"><i></i> carta digital optimizada</div>
+            <h1 class="hero-title">Los <span>Corrales</span></h1>
+            <p class="hero-text">
+              Bienvenidos al restaurante, fonda y bar Los Corrales. Donde nuestros platos son un viaje,
+              nuestro lugar es un abrazo y nuestra atención es un regalo. Sumérgete en la experiencia de los sentidos,
+              donde cada visita es una celebración de la vida y los sabores que la hacen extraordinaria.
+              ¡Que cada bocado cuente una historia y cada momento sea inolvidable!
+            </p>
+
+            <div class="hero-grid">
+              <div class="pill">
+                <small>Instagram</small>
+                <strong>@loscorrales.rest</strong>
+              </div>
+              <div class="pill">
+                <small>Ubicación</small>
+                <strong>Girardota, Colombia</strong>
+              </div>
+              <div class="pill">
+                <small>Esencia</small>
+                <strong>Sabor y tradición</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="handle-row">
+            <div class="handle">girardota colombiana sabor y tradición</div>
+            <div class="handle">menú completo en scroll</div>
+            <div class="handle">optimizado y fluido</div>
+          </div>
+        </div>
+
+        <aside class="hero-right">
+          <div class="circle-note">
+            <div>
+              <div class="big">Carta viva, limpia y rápida</div>
+              <div class="small">
+                Diseñado para carga ultrarrápida y fluidez en cualquier dispositivo.
+              </div>
+            </div>
+          </div>
+
+          <div class="quote-band">
+            <strong>SABEMOS DISTINTO...</strong> pero mezclados somos lo máximo.
+            <br>¡Pregunta por nuestro menú del día!
+          </div>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="content"></main>
+
+  <script>
+    const menuData = [
+      {
+        title: "Bebidas",
+        subtitle: "La carta completa de bebidas, refrescos, sodas, jugos, vinos, cervezas y licores.",
+        alt: false,
+        sections: [
+          {
+            tag: "energizantes y refrescos",
+            cards: [
+              { t: "Gatorade", d: "Refresco deportivo.", p: "15K" },
+              { t: "Redbull", d: "Energizante.", p: "15K" },
+              { t: "Electrolit", d: "Hidratación.", p: "15K" },
+              { t: "Agua Brisa", d: "Agua mineral.", p: "15K" },
+              { t: "Agua Manantial", d: "Agua natural.", p: "15K" },
+              { t: "Gaseosas", d: "Bebidas carbonatadas.", p: "9K" },
+              { t: "Refajo (2 pers)", d: "Para compartir.", p: "13K" },
+              { t: "Refajo (4 pers)", d: "Para compartir más.", p: "13K" },
+              { t: "Sangría (6 pers)", d: "Para mesa completa.", p: "26K" },
+              { t: "Soda de Vino", d: "Clásica y refrescante.", p: "47K" }
+            ]
+          },
+          {
+            tag: "sodas de la fonda",
+            cards: [
+              { t: "Lychee - manzana verde", d: "Soda de la fonda.", p: "80K" },
+              { t: "Maracumango", d: "Soda de la fonda.", p: "15K" },
+              { t: "Sandía - hierbabuena", d: "Soda de la fonda.", p: "13K" },
+              { t: "Maracuyá - açaí", d: "Soda de la fonda.", p: "13K" },
+              { t: "Fresa - frutos del bosque", d: "Soda de la fonda.", p: "15K" }
+            ]
+          },
+          {
+            tag: "limonadas",
+            cards: [
+              { t: "Limonada natural", d: "Fresca y clásica.", p: "7K" },
+              { t: "Limonada de coco", d: "Suave y tropical.", p: "13K" },
+              { t: "Limonada de cereza", d: "Con toque dulce.", p: "12K" }
+            ]
+          },
+          {
+            tag: "jugos naturales",
+            cards: [
+              { t: "Mango", d: "Agua o en leche.", p: "10K" },
+              { t: "Maracuyá", d: "Agua o en leche.", p: "9K" },
+              { t: "Mora", d: "Agua o en leche.", p: "10K" },
+              { t: "Guanábana", d: "Agua o en leche.", p: "9K" },
+              { t: "Jugos en leche", d: "Variedad de sabores.", p: "5K" },
+              { t: "Jugos en agua", d: "Variedad de sabores.", p: "4K" }
+            ]
+          },
+          {
+            tag: "bebidas calientes",
+            cards: [
+              { t: "Chocolate", d: "Oscuro o con leche.", p: "9K" },
+              { t: "Infusión", d: "Frutas deshidratadas.", p: "9K" },
+              { t: "Milo frío", d: "Frío y energético.", p: "9K" }
+            ]
+          },
+          {
+            tag: "cervezas",
+            cards: [
+              { t: "Águila", p: "8K" },
+              { t: "Águila Light", p: "8K" },
+              { t: "Club Colombia", p: "10K" },
+              { t: "Corona", p: "12K" },
+              { t: "Cerveza artesanal", p: "15K" },
+              { t: "Vaso Michelado", p: "15K" }
+            ]
+          },
+          {
+            tag: "cócteles clásicos",
+            cards: [
+              { t: "Mojito", p: "25K" },
+              { t: "Daiquiri", p: "25K" },
+              { t: "Margarita", p: "25K" },
+              { t: "Gin tonic", p: "25K" },
+              { t: "Moscow Mule", p: "25.5K" },
+              { t: "Orgasmo", p: "25K" },
+              { t: "Caipiriña", p: "23K" }
+            ]
+          },
+          {
+            tag: "cócteles de la fonda",
+            cards: [
+              { t: "El Indio", d: "Vodka, syrup mango biche.", p: "28K" },
+              { t: "Salvaje rose", d: "Ginebra, vino tinto, limón.", p: "25K" },
+              { t: "Cantarito", d: "Tequila, limón, toronja.", p: "32K" }
+            ]
+          },
+          {
+            tag: "vinos",
+            cards: [
+              { t: "Tinto", p: "Consultar" },
+              { t: "Rosé", p: "Consultar" },
+              { t: "Blanco", p: "Consultar" }
+            ]
+          },
+          {
+            tag: "licores premium",
+            cards: [
+              { t: "Aguardiente Tapa Roja", p: "Consultar" },
+              { t: "Ron Viejo 3 años", p: "240K" },
+              { t: "Ron Viejo 8 años", p: "720K" },
+              { t: "Don Julio 70", p: "470K" },
+              { t: "Buchanan's 12 años", p: "450K" },
+              { t: "Old Parr 750ml", p: "110K" },
+              { t: "Champaña JP Chanet", p: "90K" }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Entradas y para almorzar",
+        subtitle: "Entradas, almuerzos, menú infantil y arepas.",
+        alt: true,
+        sections: [
+          {
+            tag: "entradas",
+            cards: [
+              { t: "Patacones", d: "Con hogao y guacamole.", p: "15K" },
+              { t: "Montaditos de arepa", d: "5 arepas con pulled pork, hogao y guacamole.", p: "22.9K" },
+              { t: "Empanadas de queso", d: "Con dip de queso.", p: "15K" },
+              { t: "Empanadas tradicionales", d: "Con ají y guacamole.", p: "15K" },
+              { t: "Ceviche de chicharrón", d: "Marinado, patacones y salsa rocoto.", p: "29K" },
+              { t: "Purito sabor", d: "Queso asado con arequipe o mora.", p: "23K" },
+              { t: "Chicharronada", d: "Con arepa y patacón.", p: "30K" }
+            ]
+          },
+          {
+            tag: "para almorzar",
+            cards: [
+              { t: "Bandeja paisa", d: "Chicharrón, morcilla, carne molida, huevo, arroz, maduro, ensalada, arepa, aguacate, chorizo.", p: "45K" },
+              { t: "Cazuela de frijoles", d: "Chorizo, chicharrón, carne molida, maduro, aguacate, arroz y arepa.", p: "35K" },
+              { t: "Mondongo", d: "Sopa con arroz, ensalada, aguacate y arepa (domingos).", p: "35K" },
+              { t: "Sudado de posta", d: "Papa, yuca, plátano, arroz y arepa (sábados).", p: "42K" },
+              { t: "Cazuela mexicana", d: "Frijoles, pollo, chicharrón, aguacate, pico e gallo (sábados).", p: "35K" }
+            ]
+          },
+          {
+            tag: "menú infantil",
+            cards: [
+              { t: "Deditos de pollo", d: "Palitos con papas a la francesa.", p: "22K" },
+              { t: "Salchipapas infantiles", d: "Papas, salchichas, nuggets y queso.", p: "20K" }
+            ]
+          },
+          {
+            tag: "arepas",
+            cards: [
+              { t: "Arepa de chócolo con queso", p: "12.5K" }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Creaciones y parrilla",
+        subtitle: "Platos fuertes, especialidades de la casa, cortes y acompañamientos.",
+        alt: false,
+        sections: [
+          {
+            tag: "nuestras creaciones",
+            cards: [
+              { t: "El trio de la fonda", d: "Arepa frita, chicharrones, piña con salsa.", p: "25K" },
+              { t: "Gratinado de la fonda", d: "Queso momposino, carne desmechada, maíz tostado, arepas.", p: "30K" },
+              { t: "Solomo saltao", d: "Res, vegetales, papas francesas y arroz.", p: "40K" },
+              { t: "Costillas ahumadas", d: "500g bañadas en BBQ, papas cascos y ensalada.", p: "55K" },
+              { t: "Quesadilla vegetariana", d: "Vegetales, champiñones, queso mozzarella.", p: "30.5K" },
+              { t: "Chicharrón especial", d: "Con maduro, papa, ensalada y arepa.", p: "42K" },
+              { t: "Panini al gratín", d: "Pollo BBQ, queso, tocineta, cebolla caramelizada.", p: "34K" }
+            ]
+          },
+          {
+            tag: "parrilla",
+            cards: [
+              { t: "Flat iron", d: "Corte magro y jugoso.", p: "60K" },
+              { t: "Rib-eye", p: "65K" },
+              { t: "Bife chorizo", p: "70K" },
+              { t: "Tomahawk", d: "300g ojo de bife jugoso.", p: "55K" },
+              { t: "T-bone", d: "Chata y solomito con hueso.", p: "80K" },
+              { t: "Morrillo", d: "Braseado y tierno. Salsa cerveza negra.", p: "40K" },
+              { t: "Solomito", d: "Textura tierna y jugosa.", p: "55K" },
+              { t: "Pechuga de pollo", d: "250gr con papas, ensalada y arepa.", p: "35K" },
+              { t: "Pechuga champiñones", p: "40K" }
+            ]
+          },
+          {
+            tag: "tradicionales parrilla",
+            cards: [
+              { t: "Punta de anca cerdo", d: "Corte blando y jugoso.", p: "48K" },
+              { t: "Churrasco", d: "Capa de grasa, papas, ensalada y arepa.", p: "60K" },
+              { t: "Chuzo de cerdo", d: "Lomito con papas, ensalada y arepa.", p: "28K" },
+              { t: "Punta de anca res", d: "Madurado 21 días, graso y jugoso.", p: "65K" },
+              { t: "Chuzo de pollo", d: "Marinada, cebolla, queso fundido.", p: "32K" },
+              { t: "Chorizo de la fonda", d: "Antioqueño tradicional.", p: "25K" }
+            ]
+          },
+          {
+            tag: "acompañamientos",
+            cards: [
+              { t: "Papas de la fonda", p: "Consultar" },
+              { t: "Ensalada gourmet", d: "Pollo parrillado, vinagreta mango.", p: "29.5K" },
+              { t: "Hamburguesa de la fonda", d: "Lechuga, tocineta, queso, salsa casa.", p: "38K" },
+              { t: "Picada Los Corrales", d: "Para 2: costilla, punta, chorizo, plátano, queso.", p: "110K" },
+              { t: "Hamburguesa Corrales", d: "Res, pollo, tocineta, queso papialpa.", p: "40K" },
+              { t: "Delicias mexicanas", d: "Tortillas rellenas, guacamole, pico de gallo.", p: "32K" },
+              { t: "Picada engallada", d: "Variado: empanadas, cerdo, chorizo, chicharrón.", p: "85K" }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Pescados y mariscos",
+        subtitle: "Arroz de coco, ensalada y patacón incluidos en todos los platos.",
+        alt: true,
+        sections: [
+          {
+            tag: "mar y río",
+            cards: [
+              { t: "Róbalo a la milanesa", d: "Salsa a la marinera.", p: "50K" },
+              { t: "Tilapia roja", d: "Salsa a la marinera.", p: "50K" },
+              { t: "Salmón parrillado", d: "Salsa maracuyá.", p: "55K" },
+              { t: "Trucha al ajillo", d: "Corte mariposa, salsa ajillo.", p: "45K" },
+              { t: "Cazuela de mariscos", d: "Mixta al gratín con chips de plátano.", p: "55K" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const content = document.getElementById('content');
+
+    function renderSection(block, blockIndex){
+      const sec = document.createElement('section');
+      sec.className = `section ${block.alt ? 'alt' : ''}`;
+      sec.dataset.reveal = '1';
+
+      const sectionNumber = blockIndex + 1;
+
+      const cards = block.sections.map((group, gIndex) => {
+        const cardsHtml = group.cards.map((c) => {
+          return `
+            <article class="card">
+              <div>
+                <div class="tag"><i>●</i> ${group.tag}</div>
+                <h3 class="item-title">${c.t}</h3>
+                ${c.d ? `<p class="item-desc">${c.d}</p>` : ''}
+              </div>
+              ${c.p ? `<div class="price"><span>$</span>${c.p}</div>` : ''}
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <div class="menu-grid">
+            ${cardsHtml}
+          </div>
+          ${gIndex < block.sections.length - 1 ? '<div class="divider"></div>' : ''}
+        `;
+      }).join('');
+
+      sec.innerHTML = `
+        <div class="section-head">
+          <div>
+            <div style="display:flex;gap:10px;align-items:flex-start">
+              <div class="section-number">${sectionNumber}</div>
+              <div>
+                <h2 class="section-title">${block.title.split(' ').map((w,i)=> i===0 ? w : `<span>${w}</span>`).join(' ')}</h2>
+                <p class="section-sub">${block.subtitle}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        ${cards}
+      `;
+
+      return sec;
+    }
+
+    menuData.forEach((block, index) => content.appendChild(renderSection(block, index)));
+
+    // Optimización: Debounce + RAF para scroll
+    const hero = document.getElementById('hero');
+    const brandFloat = document.getElementById('brandFloat');
+    const bar = document.getElementById('bar');
+    const observerThreshold = [0, 0.25, 0.5, 0.75, 1];
+
+    // Intersection Observer para secciones
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { 
+      threshold: 0,
+      rootMargin: '0px'
+    });
+
+    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+    // Scroll optimizado con throttling
+    let lastScrollY = 0;
+    let ticking = false;
+    let targetBarWidth = 0;
+    let currentBarWidth = 0;
+
+    function updateScrollBars(){
+      const st = window.scrollY || document.documentElement.scrollTop;
+      const dh = document.documentElement.scrollHeight - window.innerHeight;
+      targetBarWidth = dh > 0 ? (st / dh) * 100 : 0;
+
+      // Smooth bar interpolation
+      currentBarWidth += (targetBarWidth - currentBarWidth) * 0.1;
+      bar.style.width = `${currentBarWidth}%`;
+
+      // Toggle classes
+      hero.classList.toggle('scrolled', st > 180);
+      brandFloat.classList.toggle('show', st > 160);
+
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      lastScrollY = window.scrollY;
+      if (!ticking) {
+        window.requestAnimationFrame(updateScrollBars);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    // Initial call
+    updateScrollBars();
+
+    // Preload critical resources
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        updateScrollBars();
+      });
+    }
+  </script>
+</body>
+</html>
